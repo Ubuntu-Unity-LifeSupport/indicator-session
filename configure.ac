@@ -1,10 +1,7 @@
-
-AC_INIT(src/indicator-session.c)
-
-AC_PREREQ(2.53)
-
-AM_CONFIG_HEADER(config.h)
-AM_INIT_AUTOMAKE(indicator-session, 12.10.4)
+AC_INIT([indicator-session],[12.10.4])
+AC_CONFIG_SRCDIR([src/session-menu-mgr.c])
+AM_INIT_AUTOMAKE([check-news])
+AC_CONFIG_HEADERS([config.h])
 
 AM_MAINTAINER_MODE
 
@@ -16,8 +13,8 @@ AC_ISC_POSIX
 AC_PROG_CC
 AC_PROG_CXX
 AM_PROG_CC_C_O
-AC_STDC_HEADERS
-AC_PROG_LIBTOOL
+AC_HEADER_STDC
+LT_INIT
 
 AC_SUBST(VERSION)
 AC_CONFIG_MACRO_DIR([m4])
@@ -28,11 +25,11 @@ m4_ifdef([AM_SILENT_RULES],[AM_SILENT_RULES([yes])])
 # Dependencies 
 ###########################
 
-GLIB_REQUIRED_VERSION=2.33
+GIO_REQUIRED_VERSION=2.33
+GLIB_REQUIRED_VERSION=2.35.4
 GTK_REQUIRED_VERSION=3.0
 INDICATOR_REQUIRED_VERSION=0.3.19
 DBUSMENUGTK_REQUIRED_VERSION=0.5.90
-POLKIT_REQUIRED_VERSION=0.92
 DBUSTEST_REQUIRED_VERSION=0.0.5
 DBUSMENUGLIB_REQUIRED_VERSION=0.1.1
 
@@ -48,10 +45,8 @@ AC_SUBST(APPLET_LIBS)
 PKG_CHECK_MODULES(SESSIONSERVICE, glib-2.0 >= $GLIB_REQUIRED_VERSION
                                   dbusmenu-glib-0.4 >= $DBUSMENUGLIB_REQUIRED_VERSION
                                   dbusmenu-gtk3-0.4 >= $DBUSMENUGTK_REQUIRED_VERSION
-                                  dbus-glib-1
                                   gio-unix-2.0
-                                  indicator3-0.4 >= $INDICATOR_REQUIRED_VERSION
-                                  packagekit-glib2)
+                                  indicator3-0.4 >= $INDICATOR_REQUIRED_VERSION)
 AC_SUBST(SESSIONERVICE_CFLAGS)
 AC_SUBST(SESSIONERVICE_LIBS)
 
@@ -63,14 +58,15 @@ AC_SUBST(GUDEV_LIBS)
 ###########################
 
 AC_ARG_ENABLE([gtklogouthelper],
-            AS_HELP_STRING([--enable-gtklogouthelper], [enable GTK Logout Helper]),,
-            enable_gtklogouthelper=auto)
+              [AS_HELP_STRING([--enable-gtklogouthelper], [enable GTK Logout Helper])],
+              [],
+              [enable_gtklogouthelper=auto])
 
 if test x"$enable_gtklogouthelper" != x"no" ; then
-   PKG_CHECK_MODULES(GTKLOGOUTHELPER, gtk+-3.0 >= $GTK_REQUIRED_VERSION
-                                      polkit-gobject-1 >= $POLKIT_REQUIRED_VERSION,
-	                              [have_gtklogouthelper=yes],
-	                              [have_gtklogouthelper=no])
+   PKG_CHECK_MODULES([GTKLOGOUTHELPER],
+                     [gtk+-3.0 >= $GTK_REQUIRED_VERSION],
+                     [have_gtklogouthelper=yes],
+                     [have_gtklogouthelper=no])
    if test x${have_gtklogouthelper} = xyes; then
       AC_DEFINE(HAVE_GTKLOGOUTHELPER, 1, [Define to 1 to enable GTK Logout Helper])
    fi
@@ -138,16 +134,15 @@ if test "x$enable_tests" != "xno"; then
         AC_MSG_ERROR([tests were requested but gtest is not installed.])
     fi
     if test "x$enable_tests" = "xyes"; then
-        PKG_CHECK_MODULES([TEST_SERVICE],[indicator3-0.4 >= $INDICATOR_REQUIRED_VERSION
-                                          dbustest-1 >= $DBUSTEST_REQUIRED_VERSION
-                                          dbusmenu-glib-0.4 >= $DBUSMENUGLIB_REQUIRED_VERSION],
-                                          [enable_tests="yes"],
-                                          [enable_tests="no"])
+        PKG_CHECK_MODULES([TEST_SERVICE],[glib-2.0 >= $GLIB_REQUIRED_VERSION
+                                          gio-2.0 >= $GIO_REQUIRED_VERSION],
+                                         [enable_tests="yes"],
+                                         [enable_tests="no"])
     fi
 fi
 AM_CONDITIONAL([BUILD_TESTS],[test "x$enable_tests" = "xyes"])
 AC_SUBST([TEST_SERVICE_CFLAGS])
-AC_SUBST([TEST_SERVICE_LDFLAGS])
+AC_SUBST([TEST_SERVICE_LIBS])
 
 ##############################
 # Custom Junk
@@ -214,6 +209,7 @@ data/icons/scalable/actions/Makefile
 data/icons/scalable/status/Makefile
 data/extra-sessions/Makefile
 tests/Makefile
+tests/indicator-session.service
 po/Makefile.in
 ])
 
