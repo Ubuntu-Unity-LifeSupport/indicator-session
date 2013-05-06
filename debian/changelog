@@ -1,3 +1,13 @@
+indicator-session (12.10.5daily13.05.06.1-0ubuntu1) saucy; urgency=low
+
+  [ Iain Lane ]
+  * Remove upower dependency and depend on systemd-services.
+
+  [ Ubuntu daily release ]
+  * Automatic snapshot from revision 390
+
+ -- Ubuntu daily release <ps-jenkins@lists.canonical.com>  Mon, 06 May 2013 19:23:24 +0000
+
 indicator-session (12.10.5daily13.05.02-0ubuntu1) saucy; urgency=low
 
   * Automatic snapshot from revision 388
