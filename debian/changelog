@@ -1,3 +1,15 @@
+indicator-session (12.10.5+13.10.20130930-0ubuntu1) saucy; urgency=low
+
+  [ Marc Deslauriers ]
+  * src/service.c: don't switch to greeter when locking screen, as that
+    switches away from the user's audio, power preferences, etc.
+    (LP: #1220201)
+
+  [ Ubuntu daily release ]
+  * Automatic snapshot from revision 412
+
+ -- Ubuntu daily release <ps-jenkins@lists.canonical.com>  Mon, 30 Sep 2013 06:33:40 +0000
+
 indicator-session (12.10.5+13.10.20130823-0ubuntu1) saucy; urgency=low
 
   [ Charles Kerr ]
