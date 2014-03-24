@@ -616,7 +616,7 @@ TEST_F (ServiceTest, OnlineAccountError)
   check_last_command_is ("online-accounts");
 
   // check that the header's icon and a11y adjusted to the error state
-  check_header ("", "system-devices-panel-alert", "System (Attention Required)");
+  check_header ("", "system-devices-panel", "System");
 
   // cleanup
   g_settings_reset (mock_settings, error_key);
@@ -756,12 +756,7 @@ TEST_F (ServiceTest, User)
   g_settings_set_boolean (indicator_settings, show_name_key, true);
   wait_for_signal (action_group, "action-state-changed");
   check_header ("Third Doctor", "system-devices-panel", "System, Third Doctor");
-  g_settings_set_boolean (mock_settings, error_key, true);
-  wait_for_signal (action_group, "action-state-changed");
-  check_header ("Third Doctor", "system-devices-panel-alert", "System, Third Doctor (Attention Required)");
-  g_settings_reset (mock_settings, error_key);
   g_settings_reset (indicator_settings, show_name_key);
-  wait_for_menu_resync ();
 
   // try setting the max user count to 2...
   // since troughton has the fewest logins, he should get culled
@@ -811,6 +806,16 @@ TEST_F (ServiceTest, User)
   check_label ("Tenth Doctor", switch_menu, 7);
   check_label ("Third Doctor", switch_menu, 8);
   g_clear_object (&switch_menu);
+
+  /* Hide the user list */
+  g_settings_set_boolean (indicator_settings, "user-show-menu", FALSE);
+  wait_for_menu_resync ();
+  // now there should be 2 menuitems: greeter + guest
+  ASSERT_TRUE (find_menu_item_for_action ("indicator.switch-to-screensaver", &switch_menu, &pos));
+  ASSERT_EQ (0, pos);
+  ASSERT_EQ (2, g_menu_model_get_n_items (switch_menu));
+  g_clear_object (&switch_menu);
+  g_settings_set_boolean (indicator_settings, "user-show-menu", TRUE);
 
   // now switch to one of the doctors
   g_action_group_activate_action (G_ACTION_GROUP(action_group),
