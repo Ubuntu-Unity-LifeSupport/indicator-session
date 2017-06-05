@@ -888,7 +888,7 @@ my_online_accounts (IndicatorSessionActions * self G_GNUC_UNUSED)
   else if (have_unity_control_center ())
     run_outside_app ("unity-control-center credentials");
   else
-    run_outside_app ("gnome-control-center credentials");
+    run_outside_app ("gnome-control-center online-accounts");
 }
 
 static void
