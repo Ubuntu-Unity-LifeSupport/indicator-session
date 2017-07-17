@@ -38,7 +38,7 @@ Recommends: indicator-applet (>= 0.2) | indicator-renderer,
             unity-control-center | gnome-control-center | mate-control-center,
 Suggests: lightdm,
           apport,
-          zenity
+          zenity,
 Description: indicator showing session management, status and user switching
  This indicator is designed to be placed on the right side of a panel and
  give the user easy control for changing their instant message status.  

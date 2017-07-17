@@ -1,3 +1,9 @@
+indicator-session (17.3.20+17.10.20170717.1-0ubuntu1) artful; urgency=medium
+
+  * Add MATE Desktop support. (LP: #1697792)
+
+ -- Martin Wimpress <martin.wimpress@canonical.com>  Mon, 17 Jul 2017 19:18:31 +0000
+
 indicator-session (17.3.20+17.10.20170605-0ubuntu1) artful; urgency=medium
 
   * Don't recommend obsolete Ubuntu Online Accounts settings panel
