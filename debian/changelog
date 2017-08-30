@@ -1,3 +1,13 @@
+indicator-session (17.3.20+17.10.20170717.1-0ubuntu3) artful; urgency=medium
+
+  * use 'X-Ubuntu-Use-Langpack: yes' since the indicator is now in
+    universe,
+
+  [ Jeremy Bicha ]
+  * Fix icon installation. (LP: #1600502)
+
+ -- Sebastien Bacher <seb128@ubuntu.com>  Wed, 30 Aug 2017 10:35:39 +0200
+
 indicator-session (17.3.20+17.10.20170717.1-0ubuntu2) artful; urgency=medium
 
   * Drop url-dispatcher support.
