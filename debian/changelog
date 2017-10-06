@@ -1,3 +1,10 @@
+indicator-session (17.3.20+17.10.20171006-0ubuntu1) artful; urgency=medium
+
+  * Update system information command for gnome-control-center 3.26.
+    (LP: #1721804)
+
+ -- Dmitry Shachnev <mitya57@ubuntu.com>  Fri, 06 Oct 2017 15:49:45 +0000
+
 indicator-session (17.3.20+17.10.20170717.1-0ubuntu3) artful; urgency=medium
 
   * use 'X-Ubuntu-Use-Langpack: yes' since the indicator is now in

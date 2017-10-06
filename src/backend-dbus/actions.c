@@ -934,7 +934,7 @@ my_about (IndicatorSessionActions * self G_GNUC_UNUSED)
   else if (have_mate_program ("mate-system-monitor"))
     run_outside_app ("mate-system-monitor --show-system-tab");
   else
-    run_outside_app ("gnome-control-center info");
+    run_outside_app ("gnome-control-center info-overview");
 }
 
 /***
