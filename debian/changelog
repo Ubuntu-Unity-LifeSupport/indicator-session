@@ -1,3 +1,11 @@
+indicator-session (17.3.20+19.04.20190209-0ubuntu1) disco; urgency=medium
+
+  [ Khurshid Alam ]
+  * Transition from gnome-settings-daemon-schemas to gnome-settings-
+    daemon-common. Fixes LP: #1811118 (LP: #1811118)
+
+ -- Jeremy Bicha <jbicha@ubuntu.com>  Sat, 09 Feb 2019 02:33:32 +0000
+
 indicator-session (17.3.20+17.10.20171006-0ubuntu1) artful; urgency=medium
 
   * Update system information command for gnome-control-center 3.26.
