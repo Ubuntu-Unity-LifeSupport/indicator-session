@@ -1298,7 +1298,7 @@ indicator_session_service_init (IndicatorSessionService * self)
                                    INDICATOR_TYPE_SESSION_SERVICE,
                                    IndicatorSessionServicePrivate);
   p->indicator_settings = g_settings_new ("com.canonical.indicator.session");
-  p->keybinding_settings = g_settings_new ("org.gnome.settings-daemon.plugins.media-keys");
+  p->keybinding_settings = g_settings_new ("com.canonical.unity.settings-daemon.plugins.media-keys");
 
   /* Only use unity8 schema if it's installed; this avoids a hard dependency
      on unity8-schemas */

@@ -13,7 +13,8 @@ Build-Depends: cmake,
                lcov,
                libglib2.0-dev (>= 2.36),
                libwhoopsie-dev (>= 0.2.52),
-               python,
+               python3,
+               unity-settings-daemon-schemas,
                systemd,
 Standards-Version: 3.9.3
 Homepage: https://launchpad.net/indicator-session
@@ -29,6 +30,7 @@ Architecture: any
 Depends: ${shlibs:Depends},
          ${misc:Depends},
          libpam-systemd,
+         unity-settings-daemon-schemas,
          gnome-settings-daemon-common,
          gsettings-desktop-schemas,
          indicator-common,
