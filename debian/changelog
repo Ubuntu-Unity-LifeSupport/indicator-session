@@ -1,3 +1,12 @@
+indicator-session (17.3.20+21.04.20210327-0ubuntu1) hirsute; urgency=medium
+
+  * Use unity-settings-daemon GSettings schema only on Unity. On the
+    other desktops, use gnome-settings-daemon schema.
+  * Add gnome-flashback as an alternative to gnome-screensaver
+    recommendation.
+
+ -- Dmitry Shachnev <mitya57@ubuntu.com>  Sat, 27 Mar 2021 06:46:54 +0000
+
 indicator-session (17.3.20+19.10.20190921-0ubuntu2) hirsute; urgency=medium
 
   * debian/control: Build-Depends on libgtest-dev, fixes the build
