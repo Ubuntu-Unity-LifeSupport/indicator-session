@@ -32,9 +32,6 @@
 #define ICON_INFO    "system-devices-panel-information"
 #define ICON_ALERT   "system-devices-panel-alert"
 
-G_DEFINE_TYPE (IndicatorSessionService,
-               indicator_session_service,
-               G_TYPE_OBJECT)
 
 /* signals enum */
 enum
@@ -119,6 +116,8 @@ struct _IndicatorSessionServicePrivate
 };
 
 typedef IndicatorSessionServicePrivate priv_t;
+
+G_DEFINE_TYPE_WITH_PRIVATE (IndicatorSessionService, indicator_session_service, G_TYPE_OBJECT)
 
 static const char * get_current_real_name (IndicatorSessionService * self);
 
@@ -1209,7 +1208,7 @@ on_bus_acquired (GDBusConnection * connection,
 
   g_debug ("bus acquired: %s", name);
 
-  p->conn = g_object_ref (G_OBJECT (connection));
+  p->conn = g_object_ref (connection);
 
   /* export the actions */
   if ((id = g_dbus_connection_export_action_group (connection,
@@ -1332,9 +1331,7 @@ indicator_session_service_init (IndicatorSessionService * self)
   GSettingsSchema * usage_mode_schema;
 
   /* init our priv pointer */
-  p = G_TYPE_INSTANCE_GET_PRIVATE (self,
-                                   INDICATOR_TYPE_SESSION_SERVICE,
-                                   IndicatorSessionServicePrivate);
+  p = indicator_session_service_get_instance_private (self);
   p->indicator_settings = g_settings_new ("com.canonical.indicator.session");
   if (desktop_is_unity ())
     p->keybinding_settings = g_settings_new ("com.canonical.unity.settings-daemon.plugins.media-keys");
@@ -1543,8 +1540,6 @@ indicator_session_service_class_init (IndicatorSessionServiceClass * klass)
   object_class->dispose = my_dispose;
   object_class->get_property = my_get_property;
   object_class->set_property = my_set_property;
-
-  g_type_class_add_private (klass, sizeof (IndicatorSessionServicePrivate));
 
   signals[NAME_LOST] = g_signal_new (INDICATOR_SESSION_SERVICE_SIGNAL_NAME_LOST,
                                      G_TYPE_FROM_CLASS(klass),

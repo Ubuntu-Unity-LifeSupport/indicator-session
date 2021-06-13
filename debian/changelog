@@ -1,3 +1,10 @@
+indicator-session (17.3.20+21.10.20210613.1-0ubuntu1) impish; urgency=medium
+
+  [ Khurshid Alam ]
+  * Fix various compiler warnings and deprecation warnings.
+
+ -- Dmitry Shachnev <mitya57@ubuntu.com>  Sun, 13 Jun 2021 17:22:11 +0000
+
 indicator-session (17.3.20+21.04.20210327-0ubuntu1) hirsute; urgency=medium
 
   * Use unity-settings-daemon GSettings schema only on Unity. On the

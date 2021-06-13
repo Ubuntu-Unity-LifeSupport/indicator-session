@@ -24,6 +24,13 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "backend-mock-guest.h"
 #include "backend-mock-actions.h"
 
+gboolean onMainLoopQuit (gpointer user_data)
+{
+    g_main_loop_quit ((GMainLoop*) user_data);
+
+    return FALSE;
+}
+
 /***
 ****
 ***/
@@ -169,7 +176,7 @@ class ServiceTest: public GTestDBusFixture
                                                              G_BUS_NAME_WATCHER_FLAGS_NONE,
                                                              on_name_appeared, // quits the loop
                                                              NULL, this, NULL);
-      const guint timer_id = g_timeout_add_seconds (TIME_LIMIT_SEC, (GSourceFunc)g_main_loop_quit, loop);
+      const guint timer_id = g_timeout_add_seconds (TIME_LIMIT_SEC, onMainLoopQuit, loop);
       g_main_loop_run (loop);
       g_source_remove (timer_id);
       g_bus_unwatch_name (watch_id);
@@ -520,7 +527,9 @@ TEST_F (ServiceTest, ConfirmationDisabledByBackend)
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.switch-to-screensaver"));
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.logout"));
   if (action_menuitem_exists ("indicator.reboot"))
+  {
     ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.reboot"));
+  }
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.power-off"));
 
   // now toggle the can-prompt flag
@@ -534,7 +543,9 @@ TEST_F (ServiceTest, ConfirmationDisabledByBackend)
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.switch-to-greeter"));
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.logout"));
   if (action_menuitem_exists ("indicator.reboot"))
+  {
     ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.reboot"));
+  }
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.power-off"));
 
   // cleanup
@@ -567,7 +578,9 @@ TEST_F (ServiceTest, ConfirmationDisabledByUser)
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.switch-to-screensaver"));
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.logout"));
   if (action_menuitem_exists ("indicator.reboot"))
+  {
     ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.reboot"));
+  }
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.power-off"));
 
   // now toggle the can-prompt flag
@@ -581,7 +594,9 @@ TEST_F (ServiceTest, ConfirmationDisabledByUser)
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.switch-to-greeter"));
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.logout"));
   if (action_menuitem_exists ("indicator.reboot"))
+  {
     ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.reboot"));
+  }
   ASSERT_EQ (confirm, action_menuitem_label_is_ellipsized ("indicator.power-off"));
 
   // cleanup
