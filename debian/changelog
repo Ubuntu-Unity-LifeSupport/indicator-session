@@ -1,3 +1,12 @@
+indicator-session (17.3.20+21.10.20210613.1-0ubuntu4) plucky; urgency=medium
+
+  * Remove screensaver Recommends since gnome-screensaver is on its way out
+    of Ubuntu. Ubuntu Unity is the only thing that uses indicator-session
+    and it directly recommends gnome-screensaver so the Recommends here isn't
+    needed.
+
+ -- Jeremy Bícha <jbicha@ubuntu.com>  Fri, 31 Jan 2025 20:26:51 -0500
+
 indicator-session (17.3.20+21.10.20210613.1-0ubuntu3) noble; urgency=medium
 
   * Disable tests as gtest is no longer compatible with C++11.
