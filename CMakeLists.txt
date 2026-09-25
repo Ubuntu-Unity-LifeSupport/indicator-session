@@ -1,5 +1,5 @@
 project (indicator-session C CXX)
-cmake_minimum_required (VERSION 2.8.9)
+cmake_minimum_required(VERSION 3.10)
 
 set (PROJECT_VERSION "13.10.1")
 set (PACKAGE ${CMAKE_PROJECT_NAME})

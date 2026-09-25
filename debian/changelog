@@ -1,3 +1,10 @@
+indicator-session (17.3.20+21.10.20210613.1-0ubuntu5+unity1) resolute; urgency=medium
+
+  * Build with CMake 4: require CMake 3.10 in CMakeLists.txt (3.5 is the
+    oldest CMake 4 accepts).
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Fri, 25 Sep 2026 01:40:00 +0000
+
 indicator-session (17.3.20+21.10.20210613.1-0ubuntu5) resolute; urgency=medium
 
   * No-change mass rebuild for Ubuntu 26.04 (LP: #2132257)
