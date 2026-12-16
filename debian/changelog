@@ -1,3 +1,15 @@
+indicator-session (17.3.20+21.10.20210613.1-0ubuntu5+unity2) resolute; urgency=medium
+
+  * backend-dbus: find our seat and session when the environment lacks them.
+    As a systemd user service the indicator gets no XDG_SEAT, XDG_SEAT_PATH
+    or XDG_SESSION_ID, so switching from the menu (Switch Account, a user,
+    Guest Session) did nothing and no session showed as logged in
+    (Launchpad bug 2076128). Without the variables, take logind's "auto"
+    session if it is a user session of our own uid, and the LightDM seat of
+    our user name's sessions if there is exactly one.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Wed, 16 Dec 2026 00:37:11 +0000
+
 indicator-session (17.3.20+21.10.20210613.1-0ubuntu5+unity1) resolute; urgency=medium
 
   * Build with CMake 4: require CMake 3.10 in CMakeLists.txt (3.5 is the
