@@ -374,10 +374,12 @@ on_login1_auto_session_ready (GObject      * o G_GNUC_UNUSED,
           login1_seat_id = *seat_id ? g_strdup (seat_id) : NULL;
 
           if (login1_seat_id != NULL)
-            start_login1_seat_proxy (data, login1_seat_id);
+            {
+              start_login1_seat_proxy (data, login1_seat_id);
 
-          if (g_getenv ("XDG_SEAT_PATH") == NULL)
-            start_display_manager_seat_lookup (data);
+              if (g_getenv ("XDG_SEAT_PATH") == NULL)
+                start_display_manager_seat_lookup (data);
+            }
         }
       else
         {
