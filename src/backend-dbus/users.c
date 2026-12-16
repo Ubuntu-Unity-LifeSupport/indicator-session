@@ -20,6 +20,7 @@
 #include "dbus-user.h"
 
 #include "users.h"
+#include "utils.h"
 
 struct _IndicatorSessionUsersDbusPrivate
 {
@@ -370,8 +371,8 @@ on_login1_manager_session_list_ready (GObject      * o,
     }
   else
     {
-      const gchar * const current_seat_id = g_getenv ("XDG_SEAT");
-      const gchar * const current_session_id = g_getenv ("XDG_SESSION_ID");
+      const gchar * const current_seat_id = indicator_session_util_get_seat_id ();
+      const gchar * const current_session_id = indicator_session_util_get_session_id ();
       IndicatorSessionUsersDbus * self = INDICATOR_SESSION_USERS_DBUS (gself);
       const gchar * session_id = NULL;
       guint32 uid = 0;

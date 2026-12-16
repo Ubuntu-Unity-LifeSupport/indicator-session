@@ -46,4 +46,11 @@ void indicator_session_util_get_session_proxies (
                    GCancellable                                * cancellable,
                    gpointer                                      user_data);
 
+/**
+ * Our logind session and seat: XDG_SESSION_ID and XDG_SEAT, or if neither
+ * is set, those found by indicator_session_util_get_session_proxies().
+ */
+const gchar * indicator_session_util_get_session_id (void);
+const gchar * indicator_session_util_get_seat_id (void);
+
 #endif

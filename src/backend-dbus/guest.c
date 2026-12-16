@@ -20,6 +20,7 @@
 #include <glib.h>
 
 #include "guest.h"
+#include "utils.h"
 
 struct _IndicatorSessionGuestDbusPrivate
 {
@@ -109,8 +110,8 @@ on_login1_manager_session_list_ready (GObject      * o,
     }
   else
     {
-      const gchar * const current_seat_id = g_getenv ("XDG_SEAT");
-      const gchar * const current_session_id = g_getenv ("XDG_SESSION_ID");
+      const gchar * const current_seat_id = indicator_session_util_get_seat_id ();
+      const gchar * const current_session_id = indicator_session_util_get_session_id ();
       gboolean is_logged_in = FALSE;
       gboolean is_active = FALSE;
       const gchar * session_id = NULL;
