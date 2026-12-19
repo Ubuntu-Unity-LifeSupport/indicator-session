@@ -263,6 +263,45 @@ TEST_F (Users, LogInLogOut)
 }
 
 /**
+ * A session ends while the accounts service is off the bus,
+ * as at shutdown: no abort, the user is unavailable until it returns
+ */
+TEST_F (Users, LogOutWithoutAccountsService)
+{
+  MockUser * mu = accounts->find_by_username ("whartnell");
+  const int session_tag = login1_manager->add_session (login1_seat, mu);
+  wait_for_signals (users, INDICATOR_SESSION_USERS_SIGNAL_USER_CHANGED, 1);
+  compare_user (mu, event_keys[0], "online");
+
+  GError * err = NULL;
+  GVariant * v = g_dbus_connection_call_sync (conn, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                              "org.freedesktop.DBus", "ReleaseName",
+                                              g_variant_new ("(s)", "org.freedesktop.Accounts"),
+                                              G_VARIANT_TYPE ("(u)"), G_DBUS_CALL_FLAGS_NONE,
+                                              -1, NULL, &err);
+  g_assert_no_error (err);
+  g_variant_unref (v);
+  wait_msec (200);
+
+  login1_manager->remove_session (login1_seat, session_tag);
+  wait_msec (200);
+  ASSERT_TRUE (indicator_session_users_get_user (users, mu->uid()) == NULL);
+  GList * uids = indicator_session_users_get_uids (users);
+  ASSERT_TRUE (g_list_find (uids, GUINT_TO_POINTER(mu->uid())) != NULL);
+  g_list_free (uids);
+
+  v = g_dbus_connection_call_sync (conn, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                   "org.freedesktop.DBus", "RequestName",
+                                   g_variant_new ("(su)", "org.freedesktop.Accounts", 0u),
+                                   G_VARIANT_TYPE ("(u)"), G_DBUS_CALL_FLAGS_NONE,
+                                   -1, NULL, &err);
+  g_assert_no_error (err);
+  g_variant_unref (v);
+  wait_msec (500);
+  compare_user (mu->uid(), "offline");
+}
+
+/**
  * Confirm that 'users' notices when the active session changes
  */
 TEST_F (Users, ActivateSession)
