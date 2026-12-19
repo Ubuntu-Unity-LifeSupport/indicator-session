@@ -59,15 +59,18 @@ struct UserRecord
   AccountsUser * user;
 
   gulong signal_id;
+
+  gulong properties_signal_id;
 };
 
 struct UserRecord *
-user_record_new (AccountsUser * user, gulong signal_id)
+user_record_new (AccountsUser * user, gulong signal_id, gulong properties_signal_id)
 {
   struct UserRecord * rec;
   rec = g_new (struct UserRecord, 1);
   rec->user = g_object_ref (user);
   rec->signal_id = signal_id;
+  rec->properties_signal_id = properties_signal_id;
   return rec;
 }
 
@@ -75,6 +78,7 @@ static void
 user_record_free (struct UserRecord * rec)
 {
   g_signal_handler_disconnect (rec->user, rec->signal_id);
+  g_signal_handler_disconnect (rec->user, rec->properties_signal_id);
   g_object_unref (G_OBJECT (rec->user));
   g_free (rec);
 }
@@ -100,6 +104,36 @@ static gboolean
 is_tracked_uid (IndicatorSessionUsersDbus * self, guint uid)
 {
   return get_user_for_uid (self, uid) != NULL;
+}
+
+/* The generated getters return 0 for a property missing from the cache,
+   which GLib empties while accounts-daemon is not on the bus. */
+static gboolean
+user_has_uid (AccountsUser * user, guint * uid)
+{
+  GVariant * v;
+  guint64 cached_uid;
+
+  v = g_dbus_proxy_get_cached_property (G_DBUS_PROXY (user), "Uid");
+  if (v == NULL)
+    return FALSE;
+
+  cached_uid = g_variant_is_of_type (v, G_VARIANT_TYPE_UINT64) ? g_variant_get_uint64 (v) : G_MAXUINT64;
+  g_variant_unref (v);
+
+  if (cached_uid > G_MAXUINT)
+    return FALSE;
+
+  *uid = (guint) cached_uid;
+  return TRUE;
+}
+
+static gboolean
+user_is_loaded (AccountsUser * user, guint uid)
+{
+  guint cached_uid;
+
+  return user_has_uid (user, &cached_uid) && cached_uid == uid;
 }
 
 static void
@@ -196,19 +230,47 @@ on_user_changed (AccountsUser * user, gpointer gself)
   create_user_proxy_for_path (gself, path);
 }
 
+/* called when GLib empties or refills a user proxy's property cache */
+static void
+on_user_properties_changed (GDBusProxy * proxy,
+                            GVariant   * changed G_GNUC_UNUSED,
+                            GStrv        invalidated G_GNUC_UNUSED,
+                            gpointer     gself)
+{
+  IndicatorSessionUsersDbus * self = INDICATOR_SESSION_USERS_DBUS (gself);
+  GHashTableIter iter;
+  gpointer key;
+  gpointer val;
+
+  g_hash_table_iter_init (&iter, self->priv->uid_to_account);
+  while (g_hash_table_iter_next (&iter, &key, &val))
+    {
+      struct UserRecord * rec = val;
+
+      if (G_DBUS_PROXY (rec->user) == proxy)
+        {
+          emit_user_changed (self, GPOINTER_TO_UINT (key));
+          break;
+        }
+    }
+}
+
 static void
 track_user (IndicatorSessionUsersDbus * self,
-            AccountsUser              * user)
+            AccountsUser              * user,
+            guint                       uid)
 {
-  const guint32 uid = accounts_user_get_uid (user);
   priv_t * p = self->priv;
   gulong id;
+  gulong properties_id;
   const gboolean already_had_user = is_tracked_uid (self, uid);
 
   id  = g_signal_connect (user, "changed", G_CALLBACK(on_user_changed), self);
+  properties_id = g_signal_connect (user, "g-properties-changed",
+                                    G_CALLBACK(on_user_properties_changed), self);
   g_hash_table_insert (p->uid_to_account,
                        GUINT_TO_POINTER (uid),
-                       user_record_new (user, id));
+                       user_record_new (user, id, properties_id));
 
   if (already_had_user)
     emit_user_changed (self, uid);
@@ -266,8 +328,10 @@ on_user_proxy_ready (GObject       * o G_GNUC_UNUSED,
     }
   else
     {
-      if (!accounts_user_get_system_account (user))
-        track_user (self, user);
+      guint uid;
+
+      if (user_has_uid (user, &uid) && !accounts_user_get_system_account (user))
+        track_user (self, user, uid);
 
       g_object_unref (user);
     }
@@ -578,10 +642,8 @@ my_get_user (IndicatorSessionUsers * users, guint uid)
 
   ret = NULL;
   au = get_user_for_uid (self, uid);
-  if (au && !accounts_user_get_system_account(au))
+  if (au && user_is_loaded (au, uid) && !accounts_user_get_system_account(au))
     {
-      g_assert (uid == accounts_user_get_uid (au));
-
       ret = g_new0 (IndicatorSessionUser, 1);
       ret->uid = uid;
       ret->user_name = g_strdup (accounts_user_get_user_name (au));
