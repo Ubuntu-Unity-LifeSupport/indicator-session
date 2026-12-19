@@ -50,8 +50,8 @@ add_subdirectory (po)
 #
 # DISABLED becaues gtest no longer supports C++11.
 #
-#enable_testing ()
-#add_subdirectory (tests)
+enable_testing ()
+add_subdirectory (tests)
 #find_package(CoverageReport)
 #ENABLE_COVERAGE_REPORT(
 #  TARGETS ${COVERAGE_TARGETS}
