@@ -1,3 +1,15 @@
+indicator-session (17.3.20+21.10.20210613.1-0ubuntu5+unity3) resolute; urgency=medium
+
+  * backend-dbus: do not abort when a user's account data is unavailable.
+    While accounts-daemon is off the bus, GLib empties the user proxies'
+    property cache and the uid reads as 0, so a session ending then (at
+    shutdown, or ended with loginctl) failed the assertion in my_get_user.
+    Treat a user without a cached Uid matching its key as unavailable,
+    file no new proxy without one, and rebuild a user when its cache is
+    emptied or refilled.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Sat, 19 Dec 2026 16:42:22 +0000
+
 indicator-session (17.3.20+21.10.20210613.1-0ubuntu5+unity2) resolute; urgency=medium
 
   * backend-dbus: find our seat and session when the environment lacks them.
