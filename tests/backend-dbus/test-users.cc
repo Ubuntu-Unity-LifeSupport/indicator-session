@@ -17,6 +17,7 @@
  * with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "gtest-mock-dbus-fixture.h"
 
 #include "backend.h"
@@ -262,6 +263,30 @@ TEST_F (Users, LogInLogOut)
   compare_user (mu, event_keys[0], "offline");
 }
 
+/* the mocks quit the shared main loop when the Accounts name is lost
+   or acquired, so wait_msec() would return early here */
+static gboolean
+spin_done (gpointer done)
+{
+  *static_cast<bool*>(done) = true;
+  return G_SOURCE_REMOVE;
+}
+
+static void
+spin_msec (guint msec)
+{
+  bool done = false;
+  g_timeout_add (msec, spin_done, &done);
+  while (!done)
+    g_main_context_iteration (NULL, TRUE);
+}
+
+static void
+on_changed_record (std::vector<guint> * changed, guint uid, gpointer users G_GNUC_UNUSED)
+{
+  changed->push_back (uid);
+}
+
 /**
  * A session ends while the accounts service is off the bus,
  * as at shutdown: no abort, the user is unavailable until it returns
@@ -281,10 +306,10 @@ TEST_F (Users, LogOutWithoutAccountsService)
                                               -1, NULL, &err);
   g_assert_no_error (err);
   g_variant_unref (v);
-  wait_msec (200);
+  spin_msec (200);
 
   login1_manager->remove_session (login1_seat, session_tag);
-  wait_msec (200);
+  spin_msec (200);
   ASSERT_TRUE (indicator_session_users_get_user (users, mu->uid()) == NULL);
   GList * uids = indicator_session_users_get_uids (users);
   ASSERT_TRUE (g_list_find (uids, GUINT_TO_POINTER(mu->uid())) != NULL);
@@ -297,7 +322,12 @@ TEST_F (Users, LogOutWithoutAccountsService)
                                    -1, NULL, &err);
   g_assert_no_error (err);
   g_variant_unref (v);
-  wait_msec (500);
+  std::vector<guint> changed;
+  const gulong changed_id = g_signal_connect_swapped (users, INDICATOR_SESSION_USERS_SIGNAL_USER_CHANGED,
+                                                      G_CALLBACK(on_changed_record), &changed);
+  spin_msec (500);
+  g_signal_handler_disconnect (users, changed_id);
+  ASSERT_TRUE (std::find (changed.begin(), changed.end(), mu->uid()) != changed.end());
   compare_user (mu->uid(), "offline");
 }
 
